@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "circle",
+    "cross",
+    "square",
+    "triangle"
+  ],
+  "mapping": {
+    "circle": 0,
+    "cross": 1,
+    "square": 2,
+    "triangle": 3
+  }
+}

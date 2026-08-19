@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fuo-random-forest-ml
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.9
+    disk:
+      name: data-disk
+      mountPath: /opt/render/project/src/data
+      sizeGB: 5

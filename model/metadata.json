@@ -1,0 +1,118 @@
+{
+  "pipeline_version": "2.0",
+  "architecture": "Random Forest Ensemble (Scalable Multi-core & Big Data Pipeline)",
+  "class_names": [
+    "circle",
+    "cross",
+    "square",
+    "triangle"
+  ],
+  "feature_mode": "hog",
+  "image_size": [
+    64,
+    64
+  ],
+  "hog_params": {
+    "orientations": 9,
+    "pixels_per_cell": [
+      8,
+      8
+    ],
+    "cells_per_block": [
+      2,
+      2
+    ],
+    "block_norm": "L2-Hys"
+  },
+  "n_estimators": 100,
+  "max_depth": null,
+  "n_train_samples": 192,
+  "n_test_samples": 48,
+  "n_features": 1764,
+  "accuracy": 1.0,
+  "precision_weighted": 1.0,
+  "recall_weighted": 1.0,
+  "f1_weighted": 1.0,
+  "oob_score": 1.0,
+  "train_seconds": 0.241,
+  "latency_benchmarks": {
+    "p50_latency_ms": 20.733,
+    "p95_latency_ms": 34.716,
+    "p99_latency_ms": 35.501,
+    "mean_latency_ms": 23.118,
+    "throughput_predictions_per_sec": 43.3
+  },
+  "confusion_matrix": [
+    [
+      12,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      12,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      12,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      12
+    ]
+  ],
+  "classification_report": {
+    "circle": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 12.0
+    },
+    "cross": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 12.0
+    },
+    "square": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 12.0
+    },
+    "triangle": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 12.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 48.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 48.0
+    }
+  },
+  "parallel_backend": "joblib/multiprocessing (n_jobs=-1)",
+  "scaling_profile": {
+    "feature_extraction": "Parallel multi-threaded/distributed HOG",
+    "incremental_training": true,
+    "warm_start": true,
+    "big_data_ready": true
+  },
+  "trained_at": "2026-08-19T10:54:01Z"
+}

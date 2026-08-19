@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUO Otuoke — Web-Based Random Forest Image Classification System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="crest">FUO</span>
+      <div class="brand-text">
+        <span class="org-name">Federal University Otuoke</span>
+        <span class="portal-name">Web-Based Random Forest ML Portal</span>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="status-indicator"></span>
+      <span class="status-text" id="live-model-status">Random Forest Active</span>
+    </div>
+  </div>
+</header>
+
+<!-- Main Navigation Tabs -->
+<nav class="nav-tabs-bar">
+  <div class="wrap nav-inner">
+    <button class="nav-tab active" data-tab="classify-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>1. Classify & Predict</span>
+    </button>
+    <button class="nav-tab" data-tab="dataset-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+      <span>2. Dataset Collection</span>
+    </button>
+    <button class="nav-tab" data-tab="preprocess-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <span>3. Preprocessing & Cleansing</span>
+    </button>
+    <button class="nav-tab" data-tab="train-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/></svg>
+      <span>4. Model Training</span>
+    </button>
+    <button class="nav-tab" data-tab="evaluate-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>5. Evaluation & Metrics</span>
+    </button>
+    <button class="nav-tab" data-tab="compare-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>6. RF vs CNN Comparison</span>
+    </button>
+  </div>
+</nav>
+
+<main class="wrap main-content">
+
+  <!-- ==================================================== -->
+  <!-- TAB 1: CLASSIFY & PREDICT (INFERENCE)                -->
+  <!-- ==================================================== -->
+  <section class="tab-pane active" id="classify-tab">
+    <div class="pane-header">
+      <div class="badge-row">
+        <span class="badge badge-rf" id="classify-model-badge">Random Forest Ensemble &bull; Loading...</span>
+        <span class="badge badge-meta" id="classify-mode-badge">Parallel HOG Pipeline</span>
+      </div>
+      <h1>Scalable Image Classification</h1>
+      <p>Submit single images or large batches for instant feature extraction and Random Forest ensemble inference with sub-millisecond latency tracking.</p>
+    </div>
+
+    <div class="panel upload-panel">
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+        <div class="dropzone-inner" id="dropzone-inner">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <p><span class="link-like" id="browse-link">Choose files</span> or drag them here</p>
+          <p class="filetypes">JPG, PNG, BMP (Single image or Multi-file batch)</p>
+        </div>
+        <div id="preview-container" class="preview-container" hidden>
+          <img id="preview-img" class="preview-img" hidden alt="Preview">
+          <span id="batch-preview-count" class="batch-preview-count" hidden></span>
+        </div>
+      </div>
+
+      <button id="classify-btn" class="btn-primary" disabled>Submit for classification</button>
+      <p class="error-note" id="error-note"></p>
+    </div>
+
+    <!-- Prediction Result Card -->
+    <div class="panel result-panel" id="result-panel" hidden>
+      <div class="result-head">
+        <span class="result-eyebrow">Random Forest Classification Result</span>
+        <span class="result-ref" id="result-ref">—</span>
+      </div>
+      <div class="result-body">
+        <div class="result-main">
+          <span class="result-label">Predicted Class</span>
+          <span class="result-class" id="result-class">—</span>
+        </div>
+        <div class="result-meta">
+          <div class="meta-item"><span>Confidence</span><strong id="result-confidence">—</strong></div>
+          <div class="meta-item"><span>File</span><strong id="result-filename">—</strong></div>
+          <div class="meta-item"><span>Inference Latency</span><strong id="result-latency">—</strong></div>
+          <div class="meta-item"><span>Timestamp</span><strong id="result-date">—</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prediction History Table -->
+    <div class="panel history-panel">
+      <div class="panel-head-flex">
+        <h2>Recent Submissions Audit Log</h2>
+        <button class="btn-sm btn-outline" id="refresh-history-btn">Refresh History</button>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr><th>Reference ID</th><th>Predicted Class</th><th>Confidence</th><th>Filename</th><th>Timestamp</th></tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="5" class="empty-row">No submissions yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- TAB 2: DATASET COLLECTION                            -->
+  <!-- ==================================================== -->
+  <section class="tab-pane" id="dataset-tab">
+    <div class="pane-header">
+      <h1>1. Dataset Collection & Management</h1>
+      <p>Manage training datasets, generate synthetic geometric benchmarks for instant training, or upload new class images into the repository.</p>
+    </div>
+
+    <div class="grid-2">
+      <!-- 1-Click Benchmark Generator -->
+      <div class="panel">
+        <h2>Synthetic Benchmark Dataset</h2>
+        <p class="panel-subtext">Quickly generate a multi-class image dataset (Circle, Cross, Square, Triangle) with spatial variations for validation.</p>
+        
+        <div class="form-group">
+          <label for="benchmark-samples">Samples per class:</label>
+          <input type="number" id="benchmark-samples" class="form-input" value="60" min="10" max="300">
+        </div>
+
+        <button class="btn-primary" id="generate-benchmark-btn">Generate Benchmark Dataset</button>
+        <div class="feedback-msg" id="benchmark-msg"></div>
+      </div>
+
+      <!-- Upload Custom Class Images -->
+      <div class="panel">
+        <h2>Upload Class Images</h2>
+        <p class="panel-subtext">Add new custom images to a specific class directory in the dataset.</p>
+        
+        <div class="form-group">
+          <label for="custom-class-name">Class Name / Label:</label>
+          <input type="text" id="custom-class-name" class="form-input" placeholder="e.g. cat, tree, vehicle">
+        </div>
+        <div class="form-group">
+          <label for="custom-files">Select Images:</label>
+          <input type="file" id="custom-files" class="form-input" accept="image/*" multiple>
+        </div>
+
+        <button class="btn-secondary" id="upload-custom-btn">Upload to Class Folder</button>
+        <div class="feedback-msg" id="upload-msg"></div>
+      </div>
+    </div>
+
+    <!-- Active Dataset Summary Table -->
+    <div class="panel">
+      <div class="panel-head-flex">
+        <h2>Active Dataset Breakdown</h2>
+        <button class="btn-sm btn-outline" id="refresh-dataset-btn">Scan Dataset</button>
+      </div>
+      <div id="dataset-stats-cards" class="stats-cards-row">
+        <div class="stat-card"><span class="stat-num" id="stat-total-classes">0</span><span class="stat-label">Total Classes</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-total-images">0</span><span class="stat-label">Total Images</span></div>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr><th>Class Name</th><th>Image Count</th><th>Sample Filenames</th></tr>
+          </thead>
+          <tbody id="dataset-classes-body">
+            <tr><td colspan="3" class="empty-row">Loading dataset summary...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- TAB 3: PREPROCESSING & DATA CLEANSING                 -->
+  <!-- ==================================================== -->
+  <section class="tab-pane" id="preprocess-tab">
+    <div class="pane-header">
+      <h1>2. Preprocessing & Data Cleansing</h1>
+      <p>Automate data quality control: scan and remove corrupted or unreadable images, deduplicate identical files via SHA-256 hashes, and inspect resizing and normalization.</p>
+    </div>
+
+    <div class="grid-2">
+      <!-- Cleansing Action Card -->
+      <div class="panel">
+        <h2>Automated Data Cleansing</h2>
+        <p class="panel-subtext">Scans the dataset to identify and remove corrupted image files and duplicate bytes.</p>
+        
+        <ul class="feature-checklist">
+          <li><strong>Corrupted File Removal:</strong> Header validation & pixel decoding verification.</li>
+          <li><strong>Duplicate Deduplication:</strong> SHA-256 cryptographic byte-level hash matching.</li>
+        </ul>
+
+        <button class="btn-primary" id="run-clean-btn">Run Cleansing Pass</button>
+        <div class="feedback-msg" id="clean-msg"></div>
+      </div>
+
+      <!-- Resizing & Normalization Specifications -->
+      <div class="panel">
+        <h2>Standard Preprocessing Pipeline</h2>
+        <p class="panel-subtext">Applied automatically during feature extraction and model inference.</p>
+
+        <div class="pipeline-spec-box">
+          <div class="spec-row">
+            <span class="spec-name">Target Dimensions:</span>
+            <span class="spec-val">64 &times; 64 Grayscale</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-name">Interpolation:</span>
+            <span class="spec-val">Anti-Aliased Lanczos / Bilinear</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-name">Pixel Range:</span>
+            <span class="spec-val">Float Normalization [0.0, 1.0]</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-name">Label Encoding:</span>
+            <span class="spec-val">scikit-learn LabelEncoder (JSON Persisted)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preprocessing Activity Log -->
+    <div class="panel">
+      <h2>Cleansing & Preprocessing Audit Log</h2>
+      <div class="console-box" id="clean-log-box">
+        [Ready] Click "Run Cleansing Pass" to scan the dataset for corrupted files and duplicates.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- TAB 4: MODEL TRAINING                                -->
+  <!-- ==================================================== -->
+  <section class="tab-pane" id="train-tab">
+    <div class="pane-header">
+      <h1>3. Random Forest Model Training</h1>
+      <p>Configure ensemble hyperparameters, select feature representations (HOG / Hybrid / Raw), and train or expand trees online using multi-core processing.</p>
+    </div>
+
+    <div class="grid-2">
+      <!-- Training Form -->
+      <div class="panel">
+        <h2>Hyperparameter Configuration</h2>
+
+        <div class="form-group">
+          <label for="train-n-trees">Number of Decision Trees (n_estimators):</label>
+          <input type="number" id="train-n-trees" class="form-input" value="200" min="10" max="1000" step="10">
+        </div>
+
+        <div class="form-group">
+          <label for="train-feature-mode">Feature Extraction Method:</label>
+          <select id="train-feature-mode" class="form-input">
+            <option value="hog" selected>HOG (Histogram of Oriented Gradients) [Recommended]</option>
+            <option value="hybrid">Hybrid (HOG + Intensity Distribution)</option>
+            <option value="raw_pixels_8x8">Normalized Raw Pixels (Demo 8x8)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="train-dataset-source">Training Dataset Source:</label>
+          <select id="train-dataset-source" class="form-input">
+            <option value="benchmark" selected>Benchmark / Custom Image Dataset</option>
+            <option value="demo">Built-in Demo Digits Dataset</option>
+          </select>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="train-clean-checkbox" checked>
+          <label for="train-clean-checkbox">Run automated corruption & duplicate clean before training</label>
+        </div>
+
+        <button class="btn-primary" id="start-train-btn">Train Random Forest Ensemble</button>
+        <div class="feedback-msg" id="train-msg"></div>
+      </div>
+
+      <!-- Incremental Online Tree Expansion -->
+      <div class="panel">
+        <h2>Incremental Tree Expansion (warm_start)</h2>
+        <p class="panel-subtext">Add additional decision trees to the existing ensemble without full retraining cost.</p>
+
+        <div class="form-group">
+          <label for="incremental-trees">Trees to Add:</label>
+          <input type="number" id="incremental-trees" class="form-input" value="50" min="5" max="200" step="5">
+        </div>
+
+        <button class="btn-secondary" id="incremental-train-btn">Expand Ensemble Online</button>
+        <div class="feedback-msg" id="incremental-msg"></div>
+      </div>
+    </div>
+
+    <!-- Training Live Output -->
+    <div class="panel">
+      <h2>Training Terminal Logs</h2>
+      <div class="console-box" id="train-log-box">
+        [Ready] Configure hyperparameters above and click "Train Random Forest Ensemble".
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- TAB 5: EVALUATION & METRICS DASHBOARD                 -->
+  <!-- ==================================================== -->
+  <section class="tab-pane" id="evaluate-tab">
+    <div class="pane-header">
+      <div class="panel-head-flex">
+        <div>
+          <h1>4. Evaluation & Performance Dashboard</h1>
+          <p>Comprehensive validation metrics: accuracy, precision, recall, F1-scores, latency percentiles, and confusion matrix.</p>
+        </div>
+        <button class="btn-sm btn-outline" id="refresh-metrics-btn">Refresh Metrics</button>
+      </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-val" id="metric-acc">—</span>
+        <span class="metric-label">Test Accuracy</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-val" id="metric-f1">—</span>
+        <span class="metric-label">F1-Score (Weighted)</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-val" id="metric-oob">—</span>
+        <span class="metric-label">Out-of-Bag (OOB)</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-val" id="metric-latency">—</span>
+        <span class="metric-label">P50 Inference Latency</span>
+      </div>
+    </div>
+
+    <!-- Confusion Matrix & Report -->
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Confusion Matrix Heatmap</h2>
+        <div id="confusion-matrix-container" class="cm-container">
+          <p class="empty-row">Train a model to display the confusion matrix.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Per-Class Classification Report</h2>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+            </thead>
+            <tbody id="clf-report-body">
+              <tr><td colspan="5" class="empty-row">No evaluation data available.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- TAB 6: RF vs CNN COMPARISON                          -->
+  <!-- ==================================================== -->
+  <section class="tab-pane" id="compare-tab">
+    <div class="pane-header">
+      <div class="panel-head-flex">
+        <div>
+          <h1>5. RF vs CNN Efficiency & Performance Trade-off</h1>
+          <p>Live comparative analysis benchmark for large-scale static image datasets (Random Forest vs Convolutional Neural Network baseline).</p>
+        </div>
+        <button class="btn-primary btn-sm" id="run-benchmark-btn">Run Live Benchmark Comparison</button>
+      </div>
+    </div>
+
+    <!-- Trade-off Gauge Cards -->
+    <div class="metrics-grid" id="benchmark-gauges" style="margin-bottom: 2rem;">
+      <div class="metric-card">
+        <span class="metric-val" id="bm-train-speedup">—</span>
+        <span class="metric-label">Training Speedup (RF vs CNN)</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-val" id="bm-infer-speedup">—</span>
+        <span class="metric-label">Inference Speedup</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-val" id="bm-memory-reduction">—</span>
+        <span class="metric-label">Memory Reduction Factor</span>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="panel" style="margin-bottom: 2rem;">
+      <h2>Side-by-Side Evaluation Metrics</h2>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Random Forest (Live Pipeline)</th>
+              <th>CNN Baseline (DL Proxy)</th>
+              <th>Winner for Big Data / Static Ops</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-table-body">
+            <tr><td colspan="4" class="empty-row">Run a live benchmark to populate data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Architectural Differences -->
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Why Random Forest? (CPU-First Architecture)</h2>
+        <ul class="feature-checklist">
+          <li><strong>Zero GPU Requirement:</strong> RF achieves linear multi-core scaling on commodity CPU servers via <code>n_jobs=-1</code>.</li>
+          <li><strong>Cold-Start Efficiency:</strong> Trains instantly on small-to-medium dataset batches without expensive epoch loops.</li>
+          <li><strong>Memory Footprint:</strong> HOG descriptors + Tree structures consume a fraction of the RAM required by deep convolutional weights.</li>
+          <li><strong>Horizontal Scaling:</strong> Trivial to distribute across big data clusters (Spark MLlib / Dask-ML).</li>
+        </ul>
+      </div>
+      
+      <div class="panel">
+        <h2>CNN Context (Deep Hierarchical Models)</h2>
+        <ul class="feature-checklist">
+          <li><strong>Data Hungry:</strong> Superior accuracy only emerges when scaling to millions of varied samples.</li>
+          <li><strong>Compute Intensive:</strong> Training times stretch from seconds (RF) to hours/days without VRAM hardware.</li>
+          <li><strong>Inference Bottleneck:</strong> CPU inference latency is significantly higher per-image due to matrix multiplications across layers.</li>
+          <li><strong>Use Case:</strong> Better suited for real-time video streaming, complex spatial relations, and when high-end GPU arrays are available.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>&copy; <span id="year"></span> Federal University Otuoke. All rights reserved.</div>
+    <div class="footer-meta">Random Forest &bull; Scalable Big Data Architecture</div>
+  </div>
+</footer>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

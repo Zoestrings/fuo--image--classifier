@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Environment variables
+.env
+
+# Database
+*.sqlite3
+*.db
+predictions.db
+
+# Ignored data and models
+# Uncomment these if you DO NOT want to push your models/datasets to GitHub
+# data/
+# model/
